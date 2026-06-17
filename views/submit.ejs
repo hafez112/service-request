@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %></title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <nav>
+    <h1>منصة طلب الخدمات</h1>
+    <ul>
+      <li><a href="/">الرئيسية</a></li>
+      <li><a href="/services">الخدمات</a></li>
+      <li><a href="/submit">تقديم طلب</a></li>
+    </ul>
+  </nav>
+  
+  <main>
+    <div class="form-container">
+      <h2>تقديم طلب خدمة</h2>
+      <form id="serviceForm">
+        <div class="form-group">
+          <label for="serviceType">نوع الخدمة *</label>
+          <select id="serviceType" name="serviceType" required>
+            <option value="">اختر نوع الخدمة</option>
+            <option value="تنظيف" <%= req.query.service === 'تنظيف' ? 'selected' : '' %>>تنظيف المنازل</option>
+            <option value="صيانة" <%= req.query.service === 'صيانة' ? 'selected' : '' %>>صيانة الأجهزة</option>
+            <option value="دعم تقني" <%= req.query.service === 'دعم تقني' ? 'selected' : '' %>>دعم تقني</option>
+            <option value="سيارات" <%= req.query.service === 'سيارات' ? 'selected' : '' %>>خدمة السيارات</option>
+            <option value="تصميم" <%= req.query.service === 'تصميم' ? 'selected' : '' %>>خدمات التصميم</option>
+            <option value="نقل" <%= req.query.service === 'نقل' ? 'selected' : '' %>>نقل الأثاث</option>
+          </select>
+        </div>
+        
+        <div class="form-group">
+          <label for="customerName">الاسم الكامل *</label>
+          <input type="text" id="customerName" name="customerName" required placeholder="أدخل اسمك الكامل">
+        </div>
+        
+        <div class="form-group">
+          <label for="phone">رقم الهاتف *</label>
+          <input type="tel" id="phone" name="phone" required placeholder="مثال: 05xxxxxxxx">
+        </div>
+        
+        <div class="form-group">
+          <label for="address">العنوان *</label>
+          <input type="text" id="address" name="address" required placeholder="أدخل عنوانك بالتفصيل">
+        </div>
+        
+        <div class="form-group">
+          <label for="details">تفاصيل إضافية</label>
+          <textarea id="details" name="details" rows="4" placeholder="أضف أي تفاصيل إضافية عن الخدمة المطلوبة"></textarea>
+        </div>
+        
+        <button type="submit" class="btn btn-primary">إرسال الطلب</button>
+      </form>
+      <div id="response" style="display:none; margin-top:20px;"></div>
+    </div>
+  </main>
+  
+  <footer>
+    <p>© 2026 منصة طلب الخدمات - جميع الحقوق محفوظة</p>
+  </footer>
+  
+  <script>
+    document.getElementById('serviceForm').addEventListener('submit', async function(e) {
+      e.preventDefault();
+      
+      const formData = {
+        serviceType: document.getElementById('serviceType').value,
+        customerName: document.getElementById('customerName').value,
+        phone: document.getElementById('phone').value,
+        address: document.getElementById('address').value,
+        details: document.getElementById('details').value
+      };
+      
+      const responseDiv = document.getElementById('response');
+      responseDiv.style.display = 'block';
+      responseDiv.innerHTML = 'جاري إرسال الطلب...';
+      responseDiv.className = 'loading';
+      
+      try {
+        const res = await fetch('/api/services', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify(formData)
+        });
+        
+        const data = await res.json();
+        
+        if (data.success) {
+          responseDiv.innerHTML = '✅ تم تقديم طلبك بنجاح! سنتواصل معك قريبًا.';
+          responseDiv.className = 'success';
+          document.getElementById('serviceForm').reset();
+          // بعد 3 ثوانٍ انتقل إلى صفحة النجاح
+          setTimeout(() => {
+            window.location.href = '/success';
+          }, 3000);
+        } else {
+          responseDiv.innerHTML = '❌ خطأ: ' + data.error;
+          responseDiv.className = 'error';
+        }
+      } catch (error) {
+        responseDiv.innerHTML = '❌ حدث خطأ في الاتصال بالخادم. حاول مرة أخرى.';
+        responseDiv.className = 'error';
+        console.error('Error:', error);
+      }
+    });
+  </script>
+</body>
+</html>
